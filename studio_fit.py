@@ -60,24 +60,39 @@ for side, sign in [('.L',1),('.R',-1)]:
             shift = (-.02*sign,.27,.11)[curve.array_index]
             curve.driver.expression = str(shift) + '*min(1,max(0,u))'
 
-# A curved paper sweep removes the exposed horizon on both cameras.
+# Fade the contact shadow plane into a matching camera background.
 floor = bpy.data.objects['Infinity']
 me = floor.data
 mat = me.materials[0]
 mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = (.026,.032,.048,1)
 mat.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value = .61
-rows = [(6,-.005),(8,-.005)] + [(8+4*sin(pi*i/32),4-4*cos(pi*i/32)) for i in range(1,17)] + [(12,30)]
-verts = [(0,0,-.005)] + [(r*cos(i*pi/64),r*sin(i*pi/64),z) for r,z in rows for i in range(128)]
-faces = [(0,1+i,1+(i+1)%128) for i in range(128)]
-for j in range(len(rows)-1):
-    for i in range(128):
-        a,b = 1+j*128+i, 1+j*128+(i+1)%128
-        faces.append((a,b,b+128,a+128))
-me.clear_geometry()
-me.from_pydata(verts,[],faces)
-me.update()
-for face in me.polygons:
-    face.use_smooth = True
+nt = mat.node_tree
+def node(kind):
+    return nt.nodes.new('ShaderNode'+kind)
+dist = node('VectorMath')
+dist.operation = 'LENGTH'
+nt.links.new(node('NewGeometry').outputs['Position'], dist.inputs[0])
+rng = node('MapRange')
+rng.interpolation_type = 'SMOOTHERSTEP'
+rng.inputs[1].default_value = 1.5
+rng.inputs[2].default_value = 6.8
+nt.links.new(dist.outputs['Value'],rng.inputs[0])
+tone = (.024,.031,.047,1)
+bg = node('Emission')
+bg.inputs[0].default_value = tone
+mix = node('MixShader')
+nt.links.new(rng.outputs[0],mix.inputs[0])
+nt.links.new(nt.nodes.get('Principled BSDF').outputs[0],mix.inputs[1])
+nt.links.new(bg.outputs[0],mix.inputs[2])
+nt.links.new(mix.outputs[0],nt.nodes.get('Material Output').inputs[0])
+nt = scene.world.node_tree
+mix = node('MixShader')
+bg = node('Background')
+bg.inputs[0].default_value = tone
+nt.links.new(node('LightPath').outputs['Is Camera Ray'],mix.inputs[0])
+nt.links.new(nt.nodes.get('Background').outputs[0],mix.inputs[1])
+nt.links.new(bg.outputs[0],mix.inputs[2])
+nt.links.new(mix.outputs[0],nt.nodes.get('World Output').inputs[0])
 floor.visible_glossy = False
 floor.visible_shadow = False
 floor.visible_diffuse = False

@@ -27,12 +27,12 @@ def set_pose(values):
 def render(view, camera, wide=False):
     scene.camera = next(o for o in scene.objects if o.type == 'CAMERA'
                         and o.name.startswith(camera + ' |'))
-    scene.render.resolution_x = 1500
-    scene.render.resolution_y = 1290 if wide else 1650
+    scene.render.resolution_x = 1200
+    scene.render.resolution_y = 1032 if wide else 1320
     scene.render.resolution_percentage = 100
     scene.render.filepath = str(out / (view + '.png'))
     scene.render.image_settings.file_format = 'PNG'
-    scene.cycles.samples = 32
+    scene.cycles.samples = 12
     update()
     bpy.ops.render.render(write_still=True)
 
