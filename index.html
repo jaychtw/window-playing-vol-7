@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hulkbuster · Window Playing Vol. VII</title>
+<link rel="stylesheet" href="studio.css"><link rel="icon" href="assets/helmet.svg">
+</head>
+<body>
+<header>
+ <div class="brand"><img src="assets/helmet.svg" alt="">Window Playing <span>VOL. VII</span></div>
+ <div class="tools"><button id="audio"></button><button id="photo"></button><button id="screen"></button><button id="lang"></button></div>
+</header>
+<main>
+ <section id="display">
+  <div id="stage"><canvas id="view" tabindex="0"></canvas><div id="markers"></div></div>
+  <div id="title"><div><i></i> MARK XLIV</div><h1>HULKBUSTER</h1></div>
+  <div id="loading" role="status">Loading…</div>
+  <div id="dock">
+   <div class="toolbar"><button id="orbit"></button><button id="pan"></button><b></b><button id="minus"></button><button id="plus"></button><button id="fit"></button><b></b><button id="spin"></button></div>
+   <div id="hint"></div>
+  </div>
+ </section>
+ <aside>
+  <nav><button id="actions"></button><button id="pose"></button><button id="lights"></button></nav>
+  <div id="content"></div>
+  <div id="bottom"><button id="reset"></button><button id="pause" hidden></button><div id="progress" hidden><div id="bar"></div></div></div>
+ </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="assets/three.min.js"></script><script src="model.js"></script><script src="motion.js"></script><script src="app.js"></script>
+</body></html>
