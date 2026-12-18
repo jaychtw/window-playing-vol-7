@@ -1,28 +1,27 @@
 # Window Playing VII · Hulkbuster
 
-This branch is for model review. The Blender source scene is still on the modeling Mac, pending transfer. The scripts here require that scene. They cannot generate it from scratch.
+Open [Hulkbuster-studio.blend](Hulkbuster-studio.blend) in Blender 5.3. The studio version adjusts the hand size, resting arm position, toe angles, pilot scale and lighting. [Hulkbuster.blend](Hulkbuster.blend) preserves the initial proportions.
 
-## Working with the figure
+## Pose the figure
 
-Select **HULKBUSTER | Pose controls** in the Outliner. In Object Properties, expand Custom Properties. Use the sliders from 0 through 1.
+Select the **HULKBUSTER** armature in the Outliner. Under Object Properties, expand Custom Properties. Sliders run from 0 to 1.
 
 | Property | Motion |
 | --- | --- |
-| Cockpit | Raises both collar sections, lifts the helmet and swings the two breastplates out to expose Mark 43. |
-| Guard.L / Guard.R | Slides the gold forearm cover toward the elbow. |
+| Cockpit | Raises the collars and helmet and swings the chest panels out to expose the Mark 43 upper body. |
+| Guard.L / Guard.R | Slides the corresponding forearm cover toward the elbow. |
 | Fist.L / Fist.R | Curls the fingers and brings the thumb in. |
 
-For posing, enable viewport overlays and enter Pose Mode on the armature. The shoulder, pauldron, elbow, wrist, spine, hip, knee, ankle and toe bones rotate rigid assemblies. The knee cover follows the knee. The Mark 43 head can turn inside the open shell. The pilot is an upper-body insert.
+Enable viewport overlays, select the armature and enter Pose Mode for the shoulders, upper arms, elbows, wrists, spine, hips, knees, ankles and toes. The knee covers follow the knees. The pilot can turn his head. Use F12 for the studio view.
 
-## Review scripts
+## Rebuild or render
 
-These two scripts are pending a Blender test. Both require the local scene. Use Blender 5.3 in background mode with the scene loaded before the Python script.
+Run from a clean folder containing copies of the three scripts. The build command writes a new base file. The fit command expects a free destination name. To render the existing studio scene, use only the last command.
 
 ```sh
+blender -b --python-exit-code 1 -P build.py -- save
 blender -b Hulkbuster.blend --python-exit-code 1 -P studio_fit.py
 blender -b Hulkbuster-studio.blend --python-exit-code 1 -P review.py
 ```
 
-The first script preserves the original scene and saves a separate copy with larger hands, a narrower arm stance, slight toe turnout and a curved studio backdrop. The second checks the opening and closing motions, the pilot position and selected limb controls, then renders six views under `renders/`. It leaves the on-disk scene in the rest pose. Use an empty renders folder to avoid replacing previous images.
-
-The rig is designed for visual posing. The checks do not measure collision clearance or validate the range of every joint. No web controls have been implemented.
+The review script checks the hatch, pilot and selected joint motions and writes six PNGs into `renders/`. These are visual posing controls. Extreme poses can overlap armor. No web interaction is included.
