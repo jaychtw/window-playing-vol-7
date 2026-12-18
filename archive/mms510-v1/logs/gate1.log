@@ -1,8 +1,0 @@
-00:00.228  blend            | Read blend: "./mms510_gate1_setup.blend"
-Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
-=== MMS510 Hulkbuster QA Validator (Gate 1, Target Height 0.550m) ===
-Detected 0 mesh objects, 0 armatures.
-
---- QA SUMMARY ---
-
-RESULT: PASSED Gate 1 cleanly.
