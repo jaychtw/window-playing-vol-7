@@ -101,3 +101,8 @@ body.dim #title,body.dim #hint{color:white}body.dim #title div{color:#ff8c76}
  nav button{height:35px;font-size:12px;gap:4px}.line{min-height:31px}#reset,#pause{height:31px;font-size:12px}#progress{top:3px}
  h1{font-size:20px}#title div{font-size:8px}.toolbar button{width:28px;height:28px}.toolbar svg{width:16px}#hint{display:none}.range{margin-top:5px;font-size:12px}#stage{inset:2% 0 11% 0}.zoneList{grid-template-columns:1fr 1fr}.zoneList button{font-size:11px;padding:3px;height:30px}
 }
+@media(max-width:760px) and (orientation:portrait){
+ .brand{font-size:16px}.range input{height:20px}.marker{margin:2px}
+ #content{overscroll-behavior:contain}
+}
+@media(max-width:360px){.brand span{display:none}}

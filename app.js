@@ -25,6 +25,8 @@ function button(id,fn,show=false,image=id,on){
  if(on!==undefined)pressed(el,on)
 }
 function syncMovie(){
+ const hatchLabel=$('[data-move="5"] span');
+ if(hatchLabel)hatchLabel.textContent=pose.hatch>95?tr('Close cockpit','關閉駕駛艙'):tr('Open cockpit','開啟駕駛艙');
  $('#pause').hidden=$('#progress').hidden=!movie;
  if(movie)button('pause',freeze,false,frozen?'play':'pause');
  document.querySelectorAll('.tile').forEach((el,i)=>pressed(el,movie?.id===i));
@@ -56,7 +58,7 @@ const key=k=>k+(paired()?side:'');
 function panel(){
  const content=$('#content');
  if(tab==='actions'){
-  content.innerHTML=line(tr('Action presets','預設動作'),toggle('loop',tr('Loop','循環'),loop))+'<div class="tiles">'+moves.map(([en,tw],i)=>'<button class="tile" data-move="'+i+'"><img draggable="false" alt="" src="assets/action'+i+'.png"><span>'+tr(en,tw)+'</span></button>').join('')+'</div>';
+  content.innerHTML=line(tr('Action presets','預設動作'),toggle('loop',tr('Loop','循環'),loop))+'<div class="tiles">'+moves.map(([en,tw],i)=>'<button class="tile" data-move="'+i+'"><img draggable="false" alt="" '+(thumbnails[i]?'src="'+thumbnails[i]+'"':'')+'><span>'+tr(en,tw)+'</span></button>').join('')+'</div>';
   $('#loop').onclick=e=>pressed(e.currentTarget,loop=!loop);
   content.querySelectorAll('.tile').forEach((el,i)=>el.onclick=()=>{if(ready)start(i)})
  }else if(tab==='pose'){
@@ -164,5 +166,5 @@ function capture(){
 }
 ui();resize();
 loadFigure().then(()=>{
- flash.position.set(.22,0,.01);bones['Wrist.R'].add(flash);ready=true;$('#loading').hidden=true;apply(pose);ui();resize()
+ flash.position.set(.35,-.18,.02);bones['Wrist.R'].add(flash);makeThumbnails();ready=true;$('#loading').hidden=true;apply(pose);ui();resize()
 }).catch(e=>{$('#loading').textContent='Could not load the model. Reload to retry.';console.error(e)});

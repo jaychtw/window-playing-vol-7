@@ -76,3 +76,4 @@ async function check(browser, touch) {
  try { for(const touch of [false,true]) await check(browser,touch) }
  finally { await browser.close() }
 })().catch(e=>{console.error(e);process.exitCode=1});
+

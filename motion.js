@@ -4,7 +4,7 @@ const controls={
  hatch:[['hatch','Open hatch','艙蓋',0,100],['pilot','Pilot head','駕駛頭部',-45,45]],
  arm:[['arm','Raise','前舉',-40,130],['spread','Lift outward','側舉',-12,95],['swing','Swing','擺動',-45,45]],
  bend:[['bend','Bend','彎曲',0,102],['roll','Rotate','旋轉',-80,80],['guard','Slide guard','護甲滑動',0,100]],
- wrist:[['wrist','Flex','屈伸',-50,65],['turn','Turn','旋轉',-100,100],['fist','Clench','握拳',0,100]],
+ wrist:[['wrist','Flex','屈伸',-92,65],['turn','Turn','旋轉',-100,100],['fist','Clench','握拳',0,100],['palm','Open palm','展掌',0,100]],
  hip:[['hip','Raise','前抬',-30,82],['wide','Spread','側抬',-7,44],['yaw','Turn','旋轉',-30,42]],
  knee:[['knee','Bend','彎曲',0,100]],
  foot:[['ankle','Ankle','腳踝',-50,42],['foot','Turn','旋轉',-32,35],['toe','Toe','腳尖',-42,25]]
@@ -20,8 +20,8 @@ const wind={...block,armR:-29,bendR:44,twist:-24,lean:16,kneeR:48,hipR:28,ankleR
 const upper={...block,armR:78,bendR:34,twist:17,lean:-8,hipL:11,kneeL:19,turnR:-28,armL:-6,bendL:44};
 const land={...mirror({fist:100}),lean:42,twist:15,tilt:12,hipL:79,kneeL:85,wideL:24,yawL:15,ankleL:-8,hipR:25,kneeR:97,wideR:6,ankleR:-50,toeR:-22,armR:-25,spreadR:4,swingR:-4,armL:-32,bendL:29,spreadL:37};
 const flying={...mirror({fist:100,guard:35}),jump:.5,lean:24,armR:93,bendR:15,spreadL:26,hipL:62,kneeL:62,kneeR:40,twist:11};
-const blast={...stance,lean:0,twist:21,armR:82,swingR:-12,bendR:2,wristR:3,turnR:-93,guardR:100,fistR:0,armL:-17,bendL:44};
-const charge={...blast,armR:32,bendR:53,twist:-12,lean:-5,guardR:60,fistR:32};
+const blast={...stance,lean:0,twist:4,armR:82,swingR:6,bendR:2,palmR:100,wristR:-86,turnR:0,guardR:100,fistR:0,armL:-17,bendL:44};
+const charge={...blast,armR:32,bendR:53,twist:-12,lean:-5,guardR:60,palmR:40,wristR:-35,fistR:32};
 const smash={...mirror({fist:100,spread:5,arm:-10,bend:0,hip:58,knee:90,ankle:-32,wide:18,swing:-14}),lean:45};
 const hammer={...mirror({arm:127,bend:12,spread:4,fist:100,swing:-22,wide:6}),lean:-8};
 const moves=[
@@ -61,7 +61,7 @@ function step(now){
  m.t+=Math.min(.09,Math.max(0,(now-m.prev)/1000));m.prev=now;
  if(m.t>=m.total){
   Object.assign(pose,neutral,m.frames.at(-1)[1]);apply(pose);
-  if(loop&&m.id>=0){start(m.id);return}stop();syncValues();return;
+  if(loop&&m.id>=0){if(m.id===0&&m.frames.at(-1)[1]===stance){m.initial={...pose};m.frames=[[.6,{}],[.45,{}]];m.total=1.05;m.t=0;m.event=-1;return}start(m.id);return}stop();syncValues();return;
  }
  let time=m.t,i=0;
  while(time>m.frames[i][0])time-=m.frames[i++][0];

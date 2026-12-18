@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), T=THREE, rad=Math.PI/180, clamp=(a,b,c)=>Math.min(c,Math.max(b,a)), smooth=t=>t*t*(3-2*t);
 const V=(...args)=>new T.Vector3(...args), stage=$('#stage'), canvas=$('#view');
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.05,70), renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
-renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
+renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.84;
 const bones={},rig=new T.Group(),solids=[],emit=[],fx=[],floor=new T.Group(),axes=['L','R'];
 scene.add(rig,floor);
 function studio(){
@@ -18,7 +18,7 @@ function studio(){
 studio();
 const lamps=[];
 function sun(c,w,x,y,z){let l=new T.DirectionalLight(c,w);l.position.set(x,y,z);scene.add(l);lamps.push([l,w])}
-sun(0xfff0df,2.1,-4,7,4);sun(0xc7dbff,1.15,4,3,2);sun(0xfff1dd,2.45,1,5,-5);sun(0xffeee2,.45,0,0,4);
+sun(0xfff0df,1.75,-4,7,4);sun(0xc7dbff,.72,4,3,2);sun(0xfff1dd,1.95,1,5,-5);sun(0xffeee2,.45,0,0,4);
 function gradient(glow){
  const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64);
  for(let [r,v] of [[0,1],[.18,.72],[.43,.34],[.7,.1],[1,0]])g.addColorStop(r,'rgba('+(glow?'160,225,255':'29,20,12')+','+v+')');
@@ -45,9 +45,9 @@ function illuminate(t){
   let v=lights[z]?power:0;
   o.material.emissive.setRGB(.56*v,1.75*v,2.4*v);o.material.color.setRGB(.025+.21*v,.047+.42*v,.055+.49*v);
  }
- const strength=lights.dim?.17:1;
+ const strength=lights.dim?.105:1;
  for(const [l,w] of lamps)l.intensity=w*strength;
- for(const m of paints)if(m)m.envMapIntensity=1.12*strength;
+ for(const m of paints)if(m)m.envMapIntensity=.77*strength;
  for(let {o,z,normal,size} of fx){
   let k=lights[z]?power:0;
   const point=o.getWorldPosition(V()),face=normal.clone().transformDirection(o.parent.matrixWorld).dot(camera.position.clone().sub(point).normalize());
@@ -101,14 +101,18 @@ function apply(p){
   turn('Clavicle hatch'+u,-54*clamp(hatch/.49,0,1));turn('Breastplate'+u,0,48*s*clamp((hatch-.32)/.68,0,1));
   turn('Shoulder'+u,-v('arm'),s*v('swing'),s*v('spread'));
   turn('Pauldron'+u,v('arm')*.24,0,-s*v('spread')*.36);
-  turn('Elbow'+u,-v('bend'),s*v('roll'));turn('Wrist'+u,v('wrist'),s*v('turn'),-s*9);
-  const fist=v('fist')/100, slide=v('guard')/100;
+  turn('Elbow'+u,-v('bend'),s*v('roll'));turn('Wrist'+u,v('wrist'),s*v('turn'),-s*9+s*v('palm')*.95);
+  const fist=(v('fist')-v('palm')*.68)/100, slide=v('guard')/100;
   for(let k=1;k<=4;k++){turn('Finger '+k+u,0,0,-s*31*fist);turn('Tip '+k+u,0,0,-s*32*fist)}
   turn('Thumb'+u,-23*fist);
   const b=bones['Slide'+u];b.position.copy(b.userData.base).add(V(-.02*s,.27,.11).multiplyScalar(slide));
   turn('Hip'+u,-v('hip'),s*v('yaw'),s*v('wide'));turn('Knee'+u,v('knee'));turn('Kneecap'+u,v('knee')*.48);
   turn('Ankle'+u,v('ankle'),s*(9+v('foot')));turn('Toe'+u,v('toe'));
  });
+ // Give raised hands and the open helmet extra headroom at the default zoom.
+ const above=Math.max(p.armL,p.armR);
+ framing=Math.max(hatch,clamp((above-94)/33,0,1)*1.9,p.jump*2);
+ lift=.185*framing;
  rig.position.y=0;rig.updateMatrixWorld(true);
  const feet=axes.map(a=>{
   const ankle=bones['Ankle.'+a],toe=bones['Toe.'+a];
@@ -119,10 +123,11 @@ function apply(p){
  feet.forEach(([height,v],i)=>{contacts[i].position.set(v.x,.001,v.z+.1);contacts[i].material.opacity=.72*Math.exp(-5*(height+rig.position.y))});
  rig.updateMatrixWorld(true)
 }
+let lift=0,framing=0;
 let view={yaw:-.4,pitch:.145,zoom:1,x:0,y:0},W=1,H=1,ready=false;
 function project(){
- const dist=2.45/Math.tan(camera.fov*rad*.5)*Math.max(1,.88/camera.aspect)/view.zoom;
- const target=V(0,2.04,0);
+ const dist=(2.45+.16*framing)/Math.tan(camera.fov*rad*.5)*Math.max(1,.88/camera.aspect)/view.zoom;
+ const target=V(0,2.04+lift,0);
  camera.position.copy(V().setFromSphericalCoords(dist,Math.PI/2-view.pitch,view.yaw)).add(target);
  camera.lookAt(target);
  camera.translateX(-view.x*dist/H*.55);camera.translateY(view.y*dist/H*.55);camera.updateMatrixWorld();
@@ -133,6 +138,21 @@ function render(t=performance.now()){
 function resize(){
  W=stage.clientWidth;H=stage.clientHeight;camera.aspect=W/H;camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.85));renderer.setSize(W,H,false);
- if(ready)render()
+ if(ready)drawSoon()
 }
 new ResizeObserver(resize).observe(stage);
+
+// Make the six tiles from this exact rig at load time. Keep them for later tab switches.
+const thumbnails=[];
+function makeThumbnails(){
+ const saved=view;
+ renderer.setPixelRatio(1);renderer.setSize(336,248,false);
+ camera.aspect=336/248;camera.updateProjectionMatrix();
+ for(let i=0;i<moves.length;i++){
+  view={yaw:[-.56,.73,-.41,-.22,.48,-.21][i],pitch:[.16,.14,.28,.06,.18,.12][i],
+    x:0,y:[0,0,-.078,.024,.025,.41][i]*H,zoom:[1.01,.99,1.14,.97,.89,1.77][i]};
+  apply({...neutral,...moves[i][2]});render();
+  thumbnails.push(canvas.toDataURL('image/png'))
+ }
+ view=saved;apply(pose);resize()
+}
