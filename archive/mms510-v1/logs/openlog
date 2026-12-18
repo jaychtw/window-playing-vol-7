@@ -1,0 +1,11 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: ~/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+00:00.265  blend            | Read blend: "./mms510_gate2_blockout.blend"
+./cpu.py:9: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  col=tuple(m.diffuse_color);m.use_nodes=True;m.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=col
+00:04.875  render           | Saved: './qa_renders/qa_05_open_cockpit.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

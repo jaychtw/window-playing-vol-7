@@ -1,0 +1,19 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: ~/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+00:00.228  blend            | Read blend: "./mms510_gate2_blockout.blend"
+STD reveal checked 801 samples
+STD pitch 61 samples
+STD swing 361 samples
+JH reveal checked 801 samples
+JH axial length 0.35
+JH pitch 61 samples
+JH swing 361 samples
+JH axial length 0.41
+JH pitch 61 samples
+JH swing 361 samples
+Failing pairs: 0
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
